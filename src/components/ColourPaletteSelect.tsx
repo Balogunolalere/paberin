@@ -148,56 +148,50 @@ export function ColourPaletteSelect({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute z-40 mt-1 max-h-72 w-full overflow-auto border border-[#111111] bg-white shadow-[0_12px_30px_rgba(0,0,0,0.12)]"
+          className="absolute z-40 mt-1 max-h-80 w-full overflow-y-auto overscroll-contain border border-[#111111] bg-white p-2 shadow-[0_12px_30px_rgba(0,0,0,0.12)]"
         >
-          <button
-            type="button"
-            role="option"
-            aria-selected={!value}
-            onClick={() => {
-              onChange('');
-              setOpen(false);
-            }}
-            className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-[#888888] hover:bg-[#F7F7F7]"
-          >
-            <span aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full border border-[#E5E5E5] bg-[#F7F7F7]" />
-            {placeholder}
-          </button>
-          {choices.map((choice) => {
-            const isSelected = choice.value === value;
-            return (
-              <button
-                key={choice.value}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onChange(choice.value);
-                  setOpen(false);
-                }}
-                className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#F7F7F7] ${
-                  isSelected ? 'bg-[#FFF1E8] font-medium text-black' : 'text-black'
-                }`}
-              >
-                <Swatch choice={choice} />
-                <span className="min-w-0 flex-1 truncate">{choice.value}</span>
-                {isSelected && (
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    className="h-4 w-4 shrink-0 text-[#FF5C00]"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m4 10 4 4 8-8" />
-                  </svg>
-                )}
-              </button>
-            );
-          })}
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              onClick={() => {
+                onChange('');
+                setOpen(false);
+              }}
+              className={`flex aspect-square flex-col items-center justify-center gap-1.5 border p-1.5 text-center text-[10px] font-medium transition-colors ${
+                !value
+                  ? 'border-[#FF5C00] bg-[#FFF1E8] text-black ring-1 ring-[#FF5C00]'
+                  : 'border-[#E5E5E5] bg-white text-[#666666] hover:border-[#FF5C00]'
+              }`}
+            >
+              <span aria-hidden="true" className="h-8 w-8 shrink-0 rounded-full border border-[#E5E5E5] bg-[#F7F7F7]" />
+              <span className="w-full truncate leading-tight">{placeholder}</span>
+            </button>
+            {choices.map((choice) => {
+              const isSelected = choice.value === value;
+              return (
+                <button
+                  key={choice.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onChange(choice.value);
+                    setOpen(false);
+                  }}
+                  className={`flex aspect-square flex-col items-center justify-center gap-1.5 border p-1.5 text-center text-[10px] font-medium transition-colors ${
+                    isSelected
+                      ? 'border-[#FF5C00] bg-[#FFF1E8] text-black ring-1 ring-[#FF5C00]'
+                      : 'border-[#E5E5E5] bg-white text-black hover:border-[#FF5C00]'
+                  }`}
+                >
+                  <Swatch choice={choice} />
+                  <span className="w-full truncate leading-tight">{choice.value}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
