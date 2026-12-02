@@ -8,7 +8,7 @@ import { AvailabilityLine } from '@/components/AvailabilityLine';
 import { AddressPicker } from '@/components/AddressPicker';
 import { DesignFileThumbs } from '@/components/DesignFilePreview';
 import { ServiceImageCarousel } from '@/components/ServiceImageCarousel';
-import { cloudinaryImage } from '@/lib/images';
+import { ColourPaletteSelect } from '@/components/ColourPaletteSelect';
 import { CustomRequestDialog } from '@/components/CustomRequestDialog';
 import { usePaberinAuth } from '@/lib/auth';
 import { noteList } from '@/lib/quote-notes';
@@ -1520,47 +1520,16 @@ function OrderPageInner() {
                             // can't show <img> in <option>). Plain select otherwise.
                             if (hasChoiceImages(model.choices)) {
                               return (
-                                <div key={field.key} className="space-y-2">
+                                <div key={field.key} className="space-y-1">
                                   {fieldLabel}
-                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                                    {model.choices.map((c) => {
-                                      const selected = value === c.value;
-                                      return (
-                                        <button
-                                          key={c.value}
-                                          type="button"
-                                          onClick={() => updateOption(field.key, c.value)}
-                                          aria-pressed={selected}
-                                          className={`card text-left transition-all flex flex-col items-center gap-2 p-2 sm:p-3 ${
-                                            selected
-                                              ? 'border-[#FF5C00] ring-1 ring-[#FF5C00]'
-                                              : ''
-                                          }`}
-                                        >
-                                          {c.image ? (
-                                            /* eslint-disable-next-line @next/next/no-img-element -- choice images are arbitrary admin-hosted URLs; next/image remotePatterns can't enumerate them */
-                                            <img
-                                              src={cloudinaryImage(c.image, 320)}
-                                              alt=""
-                                              loading="lazy"
-                                              decoding="async"
-                                              referrerPolicy="no-referrer"
-                                              className="w-full aspect-square object-cover rounded-md border border-[#EAEAEA] bg-[#F7F7F7]"
-                                            />
-                                          ) : (
-                                            <div className="w-full aspect-square rounded-md border border-[#EAEAEA] bg-[#F7F7F7] flex items-center justify-center">
-                                              <span className="font-mono text-[10px] uppercase tracking-wider text-[#888888]">
-                                                —
-                                              </span>
-                                            </div>
-                                          )}
-                                          <span className="text-xs font-medium text-black text-center leading-tight">
-                                            {c.value}
-                                          </span>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
+                                  <ColourPaletteSelect
+                                    id={`option-${field.key}`}
+                                    value={value}
+                                    choices={model.choices}
+                                    onChange={(next) => updateOption(field.key, next)}
+                                    invalid={!!fieldError}
+                                    ariaLabel={field.label}
+                                  />
                                   {fieldError && <p className="text-xs text-[#E05200]">{fieldError}</p>}
                                 </div>
                               );
