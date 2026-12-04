@@ -7,6 +7,7 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { AnimatedGeometricBg } from '@/components/AnimatedGeometricBg';
 import { PaberinAuthProvider } from '@/lib/auth';
+import { MaintenanceGate } from '@/components/MaintenanceGate';
 
 export const metadata: Metadata = {
   title: {
@@ -44,21 +45,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <PaberinAuthProvider>
-          <LenisProvider>
-            {/*
-              Stacking context (verified):
-              - AnimatedGeometricBg: position fixed, pointer-events-none, z-0
-                → canvas sits behind everything and never blocks clicks.
-              - Nav: sticky, z-50.
-              - main: relative, z-10 → always above the bg canvas.
-            */}
-            <AnimatedGeometricBg />
-            <Nav />
-            <main id="main" className="flex-1 mt-14 relative z-10">{children}</main>
-            <Footer />
-          </LenisProvider>
-        </PaberinAuthProvider>
+        {/*
+          The owner can close the storefront from Admin → Settings. The gate
+          renders the branded maintenance page instead of the whole site while
+          the switch is on; a status hiccup fails open (site stays up).
+        */}
+        <MaintenanceGate brand="PABERIN">
+          <PaberinAuthProvider>
+            <LenisProvider>
+              {/*
+                Stacking context (verified):
+                - AnimatedGeometricBg: position fixed, pointer-events-none, z-0
+                  → canvas sits behind everything and never blocks clicks.
+                - Nav: sticky, z-50.
+                - main: relative, z-10 → always above the bg canvas.
+              */}
+              <AnimatedGeometricBg />
+              <Nav />
+              <main id="main" className="flex-1 mt-14 relative z-10">{children}</main>
+              <Footer />
+            </LenisProvider>
+          </PaberinAuthProvider>
+        </MaintenanceGate>
       </body>
     </html>
   );
