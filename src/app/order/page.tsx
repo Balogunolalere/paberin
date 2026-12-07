@@ -188,6 +188,7 @@ function OrderPageInner() {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
   const [uploadFiles, setUploadFiles] = useState<{ name: string; data: string }[]>([]);
+  const [dragActive, setDragActive] = useState(false);
   const [preloadedFiles, setPreloadedFiles] = useState<{ url: string; publicId?: string; name: string }[]>([]);
   /** Products already added to this order (see ExtraItem). */
   const [extraItems, setExtraItems] = useState<ExtraItem[]>([]);
@@ -552,10 +553,8 @@ function OrderPageInner() {
     }
   }, [fetchQuote, step, form.serviceType]);
 
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target;
-    const selectedFiles = Array.from(input.files || []);
-    // Picker cancelled — keep the files already selected.
+  const addSelectedFiles = (selectedFiles: File[]) => {
+    // Picker cancelled / drop contained no files — keep the current selection.
     if (selectedFiles.length === 0) return;
     const MAX_FILE_SIZE = 10 * 1024 * 1024;
     const okFiles = selectedFiles.filter((f) => f.size <= MAX_FILE_SIZE);
@@ -566,9 +565,6 @@ function OrderPageInner() {
       alert('Maximum 5 files allowed. Remove some before adding more.');
       return;
     }
-    // Read the new batch as base64, then APPEND it to the existing selection
-    // (previously this REPLACED the list, so adding files after the first
-    // pick lost earlier ones).
     const pending = okFiles.length;
     let loaded = 0;
     const newFiles: { name: string; data: string }[] = [];
@@ -579,12 +575,17 @@ function OrderPageInner() {
         loaded++;
         if (loaded === pending) {
           setUploadFiles((prev) => [...prev, ...newFiles]);
-          // Reset the input so the same file can be re-picked later.
-          input.value = '';
         }
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const selectedFiles = Array.from(input.files || []);
+    input.value = '';
+    addSelectedFiles(selectedFiles);
   };
 
   const canProceed = (): boolean => {
@@ -1708,7 +1709,21 @@ function OrderPageInner() {
                         {preloadedFiles.map((f) => f.name).join(", ")}
                       </p>
                     )}
-                    <div className="flex flex-col gap-2">
+                    <div
+                      className={`flex flex-col gap-2 border border-dashed p-3 transition-colors ${
+                        dragActive ? 'border-[#FF5C00] bg-[#FFF1E8]' : 'border-[#EAEAEA]'
+                      }`}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDragActive(true);
+                      }}
+                      onDragLeave={() => setDragActive(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setDragActive(false);
+                        addSelectedFiles(Array.from(e.dataTransfer.files));
+                      }}
+                    >
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -1726,6 +1741,9 @@ function OrderPageInner() {
                           ? `✓ ${uploadFiles.length} file${uploadFiles.length > 1 ? 's' : ''} selected`
                           : 'Choose Files'}
                       </button>
+                      <p className="text-[11px] text-[#888888]">
+                        Drag &amp; drop files here on desktop, or tap Choose Files on mobile.
+                      </p>
                       {/* Thumbnails so the customer can confirm the right file
                           was picked, right where they picked it. */}
                       {uploadFiles.length > 0 && (

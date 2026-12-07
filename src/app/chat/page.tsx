@@ -94,14 +94,21 @@ function ChatContent() {
   const [sending, setSending] = useState(false);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | undefined>();
   const [pendingQuote, setPendingQuote] = useState<ChatResponse['quote'] | null>(null);
   const [pendingCustom, setPendingCustom] = useState<ChatResponse['custom'] | null>(null);
   const [openQuotes, setOpenQuotes] = useState<ChatResponse['openQuotes']>(undefined);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const userTurns = messages.filter((m) => m.role === 'user').length;
+  useEffect(() => {
+    if (userTurns > 0) setShowSuggestions(false);
+  }, [userTurns]);
   const fileRef = useRef<HTMLInputElement>(null);
   const lastAttachmentsRef = useRef<ChatAttachment[]>([]);
   // Last customer query — passed to the order form so the customer's own
@@ -263,9 +270,7 @@ function ChatContent() {
     reader.readAsDataURL(file);
   });
 
-  const onFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = '';
+  const uploadFiles = async (files: File[]) => {
     if (files.length === 0) return;
     setAttachmentError(null);
     if (attachments.length + files.length > CHAT_IMAGE_MAX) {
@@ -300,6 +305,12 @@ function ChatContent() {
     } finally {
       setUploading(false);
     }
+  };
+
+  const onFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    await uploadFiles(files);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -455,8 +466,9 @@ function ChatContent() {
               ))}
             </div>
 
-            {/* Suggestions */}
-            {messages.length <= 1 && (
+            {/* Starter questions — shown on an empty thread, then hidden;
+                a small toggle brings them back if the customer wants them. */}
+            {(messages.length <= 1 || showSuggestions) && (
               <div className="px-4 sm:px-6 pb-3 flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
                   <button
@@ -467,11 +479,46 @@ function ChatContent() {
                     {s}
                   </button>
                 ))}
+                {userTurns > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowSuggestions(false)}
+                    className="text-xs px-3 py-1.5 rounded-full text-[#888888] hover:text-black transition-colors"
+                  >
+                    Hide
+                  </button>
+                )}
+              </div>
+            )}
+            {userTurns > 0 && !showSuggestions && (
+              <div className="px-4 sm:px-6 pb-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSuggestions(true)}
+                  data-testid="chat-suggestions-toggle"
+                  className="text-[11px] px-3 py-1.5 rounded-full border border-[#EAEAEA] text-[#666666] hover:border-[#FF5C00] hover:text-[#FF5C00] transition-colors"
+                >
+                  Starter questions
+                </button>
               </div>
             )}
 
             {/* Input */}
-            <div className="border-t border-[#EAEAEA] p-3 sm:p-4 bg-white">
+            <div
+              className={`border-t p-3 sm:p-4 transition-colors ${
+                dragActive ? 'border-[#FF5C00] bg-[#FFF1E8]' : 'border-[#EAEAEA] bg-white'
+              }`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+                void uploadFiles(Array.from(e.dataTransfer.files));
+              }}
+            >
               {attachments.length > 0 && (
                 <div className="mb-2 flex flex-wrap gap-2">
                   {attachments.map((a, i) => (
@@ -512,7 +559,7 @@ function ChatContent() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder="Type your message… (Enter to send, Shift+Enter for newline)"
+                  placeholder="Type your message… (or drop images)"
                   rows={1}
                   className="flex-1 resize-none form-input border-0 focus:shadow-none min-h-[44px] max-h-32 py-3"
                   disabled={sending}
