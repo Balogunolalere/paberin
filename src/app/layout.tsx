@@ -8,6 +8,7 @@ import { GeistMono } from 'geist/font/mono';
 import { AnimatedGeometricBg } from '@/components/AnimatedGeometricBg';
 import { PaberinAuthProvider } from '@/lib/auth';
 import { MaintenanceGate } from '@/components/MaintenanceGate';
+import { PopupHost } from '@/components/PopupHost';
 
 export const metadata: Metadata = {
   title: {
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           the switch is on; a status hiccup fails open (site stays up).
         */}
         <MaintenanceGate brand="PABERIN">
+          <PopupHost brand="PABERIN" />
           <PaberinAuthProvider>
             <LenisProvider>
               {/*
