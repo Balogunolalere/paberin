@@ -47,6 +47,9 @@ interface PublicPopup {
   cooldownHours: number;
   priority: number;
   dismissible: boolean;
+  widthPx: number;
+  maxHeightVh: number;
+  imageHeightPx: number;
   version: number;
 }
 
@@ -333,7 +336,8 @@ export function PopupHost({ brand }: { brand: 'PABERIN' }) {
         onBlurCapture={(event) => {
           if (!cardRef.current?.contains(event.relatedTarget as Node)) resumeAutoDismiss();
         }}
-        className="relative max-h-[88vh] w-full max-w-md overflow-y-auto border border-[#EAEAEA] bg-white p-6 text-black shadow-[0_12px_30px_rgba(0,0,0,0.18)]"
+        className="relative w-full overflow-y-auto border border-[#EAEAEA] bg-white p-6 text-black shadow-[0_12px_30px_rgba(0,0,0,0.18)]"
+        style={{ maxWidth: `${popup.widthPx}px`, maxHeight: `${popup.maxHeightVh}vh` }}
       >
         <button
           ref={closeRef}
@@ -352,7 +356,8 @@ export function PopupHost({ brand }: { brand: 'PABERIN' }) {
             alt={popup.imageAlt ?? ''}
             loading="lazy"
             decoding="async"
-            className="mb-4 max-h-48 w-full border border-[#EAEAEA] object-cover"
+            className="mb-4 w-full border border-[#EAEAEA] object-cover"
+            style={{ maxHeight: `${popup.imageHeightPx}px` }}
           />
         )}
 
