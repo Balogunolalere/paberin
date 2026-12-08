@@ -445,6 +445,10 @@ export const api = {
   /** List active PABERIN services. */
   getServices: () => apiFetch<Service[]>(`/api/services?brand=PABERIN`, { cache: 'default' }),
 
+  /** The category names the owner set in the admin (Settings → Service categories). */
+  getCategoryLabels: () =>
+    apiFetch<{ labels: Record<string, string> }>('/api/service-categories', { cache: 'default' }),
+
   /** Calculate a price quote. `body.brand` is forced to PABERIN. */
   /**
    * Live price. `signal` lets the caller CANCEL a superseded request: the

@@ -12,7 +12,7 @@ import { ColourPaletteSelect } from '@/components/ColourPaletteSelect';
 import { CustomRequestDialog } from '@/components/CustomRequestDialog';
 import { usePaberinAuth } from '@/lib/auth';
 import { noteList } from '@/lib/quote-notes';
-import { groupServices } from '@/lib/service-groups';
+import { categoryLabel, groupServices, setCategoryLabels } from '@/lib/service-groups';
 import { isVerbatimTextField } from '@/lib/order-form';
 import {
   api,
@@ -355,7 +355,12 @@ function OrderPageInner() {
     (async () => {
       setServicesLoading(true);
       try {
-        const data = await api.getServices();
+        const [data] = await Promise.all([
+          api.getServices(),
+          // Adopt the owner's category names before the list renders, so a
+          // rename in the admin shows up here without a deploy.
+          api.getCategoryLabels().then((r) => setCategoryLabels(r?.labels)).catch(() => {}),
+        ]);
         if (!cancelled) {
           setServices(data || []);
           setServicesError(null);
@@ -1265,7 +1270,7 @@ function OrderPageInner() {
                         <ServiceImageCarousel images={s.images} alt={s.label} />
                         <div className="flex items-start justify-between mb-2">
                           <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
-                            {s.category}
+                            {categoryLabel(s.category)}
                           </p>
                           <p className="font-mono text-xs text-[#FF5C00] font-bold">
                             {formatNaira(s.basePriceNaira)}

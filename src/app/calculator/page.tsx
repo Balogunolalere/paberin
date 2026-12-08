@@ -13,7 +13,7 @@ import {
   validateOptionValues,
   visibleOptionFields,
 } from '@/lib/order-form';
-import { groupServices } from '@/lib/service-groups';
+import { groupServices, setCategoryLabels } from '@/lib/service-groups';
 import { getBusinessCalendar } from '@/lib/business-calendar';
 
 /**
@@ -85,7 +85,11 @@ export default function CalculatorPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await api.getServices();
+        const [data] = await Promise.all([
+          api.getServices(),
+          // The owner's category names, same source as the order page.
+          api.getCategoryLabels().then((r) => setCategoryLabels(r?.labels)).catch(() => {}),
+        ]);
         if (cancelled) return;
         setServices(data || []);
         if (data.length) setServiceType(data[0].type);
