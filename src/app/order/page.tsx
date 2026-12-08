@@ -1204,6 +1204,14 @@ function OrderPageInner() {
                   </div>
                 )}
 
+                {!customMode && !servicesLoading && !servicesError && services.length > 0 && (
+                  <p className="mb-4 text-xs text-[#666666]">
+                    Tap a service card to choose it — use{' '}
+                    <span className="font-semibold text-[#FF5C00]">View photos</span> on the picture to
+                    see more of it.
+                  </p>
+                )}
+
                 {!customMode && !servicesLoading && !servicesError && services.length > 0 && filteredServices.length === 0 && (
                   <div className="card text-center">
                     <p className="text-sm text-[#666666]">
@@ -1247,10 +1255,11 @@ function OrderPageInner() {
                         tabIndex={0}
                         onClick={() => selectService(s)}
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectService(s); } }}
-                        className={`card text-left hover-lift transition-all ${
+                        aria-label={`Select ${s.label}`}
+                        className={`card group cursor-pointer text-left hover-lift transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C00] ${
                           form.serviceType === s.type
                             ? 'border-[#FF5C00] ring-1 ring-[#FF5C00]'
-                            : ''
+                            : 'hover:border-[#FF5C00]'
                         }`}
                       >
                         <ServiceImageCarousel images={s.images} alt={s.label} />
@@ -1263,17 +1272,27 @@ function OrderPageInner() {
                             <span className="text-[#888888] font-normal">/{s.unit}</span>
                           </p>
                         </div>
-                        <p className="text-base font-bold text-black mb-1">{s.label}</p>
+                        <p className="text-base font-bold text-black mb-1 group-hover:text-[#FF5C00] group-hover:underline">{s.label}</p>
                         <p className="text-xs text-[#666666] line-clamp-2 leading-relaxed">
                           {s.description}
                         </p>
-                        <div className="mt-3 pt-3 border-t border-[#EAEAEA] flex items-center justify-between text-xs">
-                          <span className="text-[#888888]">
-                            Lead: {s.standardLeadTime}
-                          </span>
-                          {s.allowExpress && (
-                            <span className="text-[#FF5C00]">Express available</span>
-                          )}
+                        <div className="mt-3 pt-3 border-t border-[#EAEAEA]">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-[#888888]">
+                              Lead: {s.standardLeadTime}
+                            </span>
+                            {s.allowExpress && (
+                              <span className="text-[#FF5C00]">Express available</span>
+                            )}
+                          </div>
+                          {/* The card's own action, written out: the picture is a
+                              picture, this is what selects the service. */}
+                          <p className={`mt-3 flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.12em] ${
+                            form.serviceType === s.type ? 'text-black' : 'text-[#FF5C00]'
+                          }`}>
+                            <span>{form.serviceType === s.type ? '✓ Selected' : 'Select this service'}</span>
+                            <span aria-hidden className="text-base transition-transform group-hover:translate-x-1">→</span>
+                          </p>
                         </div>
                               </div>
                           ))}
