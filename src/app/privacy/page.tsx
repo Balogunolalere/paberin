@@ -86,10 +86,10 @@ const SECTIONS = [
           If you are an EU or UK resident, you have additional rights under GDPR.
           To exercise any of these rights, contact us at{' '}
           <a
-            href="mailto:privacy@skyal.com"
+            href="mailto:sales@paberincreations.com"
             className="text-[#FF5C00] hover:underline"
           >
-            privacy@skyal.com
+            sales@paberincreations.com
           </a>
           .
         </p>
