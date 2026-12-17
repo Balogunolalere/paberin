@@ -1191,7 +1191,7 @@ function DashboardContent() {
                       <DetailItem k="Address" v={prettyAddress(detailData.deliveryAddress)} />
                     )}
                     {detailData?.trackingPin && (
-                      <DetailItem k="Tracking PIN" v={detailData.trackingPin} />
+                      <DetailItem k="Pickup code" v={detailData.trackingPin} />
                     )}
                   </div>
 

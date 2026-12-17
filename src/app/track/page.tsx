@@ -245,6 +245,14 @@ function TrackInner() {
                           : '—'}
                       </p>
                     </div>
+                    {order.trackingPin && (
+                      <div>
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888] mb-1">
+                          Pickup code
+                        </p>
+                        <p className="font-mono text-black font-semibold">{order.trackingPin}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
